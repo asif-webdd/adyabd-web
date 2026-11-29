@@ -25,6 +25,9 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
 
+        // Admin panel shows dates/times in Bangladesh time (DB + app stay UTC, so nothing stored changes).
+        \Filament\Support\Facades\FilamentTimezone::set('Asia/Dhaka');
+
         if (app()->environment('production')) {
             URL::forceScheme('https');
         }
