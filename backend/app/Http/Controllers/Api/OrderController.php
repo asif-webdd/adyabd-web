@@ -350,6 +350,29 @@ class OrderController extends Controller
         }
         Cart::where('user_id', $user->id)->delete();
 
+        // ── Server-side tracking (Purchase): response পাঠানোর পরে চলে ──
+        // ZiniPay বাদ: ওই অর্ডারে ক্রেতা পেমেন্ট পেজে চলে যায়, পেমেন্ট নিশ্চিত হওয়ার আগে Purchase পাঠানো ঠিক না।
+        if ($request->payment_method !== 'zinipay') {
+            try {
+                $tracking = app(\App\Services\TrackingService::class);
+                $context  = $tracking->contextFromRequest($request);
+                $purchase = $tracking->purchaseFromOrders($orders, $user, $context);
+
+                try {
+                    \App\Models\Order::whereIn('id', collect($orders)->pluck('id'))
+                        ->update(['tracking_context' => json_encode($context)]);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+
+                dispatch(function () use ($purchase) {
+                    app(\App\Services\TrackingService::class)->sendPurchase($purchase);
+                })->afterResponse();
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
         // The first order keeps the old response shape; extra fields describe the whole checkout.
         $data = $orders[0]->fresh()->load('items', 'statusHistories')->toArray();
         $data['order_numbers'] = collect($orders)->pluck('order_number')->all();
