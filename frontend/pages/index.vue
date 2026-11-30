@@ -58,7 +58,7 @@
     </div>
 
     <!-- ─── Flash Sale ────────────────────────────────────── -->
-    <div v-if="sections.show_flash_sale" class="home-deferred-products">
+    <div v-if="sections.show_flash_sale && (pending.flashSale || flashSaleProducts.length)" class="home-deferred-products">
       <SkFlashSale v-if="pending.flashSale" :count="5" />
       <FlashSale v-else-if="flashSaleProducts.length" />
     </div>
