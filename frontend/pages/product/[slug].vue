@@ -341,9 +341,9 @@
             </button>
           </div>
 
-          <NuxtLink to="/checkout" @click.native="addToCart" class="cus-details-buy-now w-full btn-secondary justify-center py-3.5 text-base block text-center mb-5">
+          <button type="button" @click="buyNow" :disabled="!inStock || addingToCart" class="cus-details-buy-now w-full btn-secondary justify-center py-3.5 text-base block text-center mb-5 disabled:opacity-60 disabled:cursor-not-allowed">
             <span class="mi mi-sm">bolt</span> {{ tr('এখনই কিনুন') }}
-          </NuxtLink>
+          </button>
 
           <!-- ── DELIVERY INFO ── -->
           <div class="space-y-2">
@@ -805,12 +805,15 @@ const { shopName, helpline, helplineHref } = useShopName()
 const { layout, productGridCols } = useAppearance()
 const containerWidth = computed(() => layout.value.container_width || 'max-w-7xl')
 import {useCartStore} from '~/stores/cart'
+import {useAuthPopupStore} from '~/stores/AuthPopup'
 import {normalizeProducts} from '../../utils/normalizeProduct.js'
 
 definePageMeta({layout: 'default'})
 
 const route = useRoute()
 const cartStore = useCartStore()
+const authStore = useAuthStore()
+const authPopup = useAuthPopupStore()
 const api = useApi()
 const dataLayer = useDataLayer()
 
@@ -1071,8 +1074,8 @@ const toggleWish = async () => {
 }
 
 // ── Cart ──────────────────────────────────────────────────────────────────
-const addToCart = async () => {
-  if (!product.value || !inStock.value) return
+const doAddToCart = async () => {
+  if (!product.value || !inStock.value) return false
   addingToCart.value = true
   const ok = await cartStore.add(product.value.id, qty.value, selectedVariant.value?.id ?? null)
   if (ok) {
@@ -1091,6 +1094,21 @@ const addToCart = async () => {
     }
   }
   addingToCart.value = false
+  return !!ok
+}
+
+// Guest: show the login/register popup (same as the product grid) instead of the "Unauthenticated" toast.
+const addToCart = () => {
+  if (!authStore.isLoggedIn) { authPopup.open(() => doAddToCart()); return }
+  return doAddToCart()
+}
+
+const buyNow = async () => {
+  if (!authStore.isLoggedIn) {
+    authPopup.open(async () => { if (await doAddToCart()) navigateTo('/checkout') })
+    return
+  }
+  if (await doAddToCart()) navigateTo('/checkout')
 }
 
 // ── Reviews ────────────────────────────────────────────────────────────────
