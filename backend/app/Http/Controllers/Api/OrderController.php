@@ -350,6 +350,16 @@ class OrderController extends Controller
         }
         Cart::where('user_id', $user->id)->delete();
 
+        // ── Telegram: একটি checkout = একটি মেসেজ (response পাঠানোর পরে) ──
+        try {
+            $telegramOrders = collect($orders)->all();
+            dispatch(function () use ($telegramOrders) {
+                app(\App\Services\TelegramService::class)->sendOrderPlaced($telegramOrders);
+            })->afterResponse();
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         // ── Server-side tracking (Purchase): response পাঠানোর পরে চলে ──
         // ZiniPay বাদ: ওই অর্ডারে ক্রেতা পেমেন্ট পেজে চলে যায়, পেমেন্ট নিশ্চিত হওয়ার আগে Purchase পাঠানো ঠিক না।
         if ($request->payment_method !== 'zinipay') {
