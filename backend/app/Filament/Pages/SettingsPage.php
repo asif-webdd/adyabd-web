@@ -42,6 +42,7 @@ class SettingsPage extends Page
         'blocking' => ['auto_block_enabled', 'auto_block_ip_enabled'],
         'ecommerce' => ['seller_min_withdrawal', 'seller_products_auto_approve', 'products_per_page', 'platform_commission', 'enable_reviews', 'auto_approve_reviews', 'enable_referral', 'referral_bonus_amount'],
         'smtp' => ['mail_mailer', 'mail_host', 'mail_port', 'mail_encryption', 'mail_username', 'mail_password', 'mail_from_address', 'mail_from_name', 'test_email_address', 'email_on_order_placed', 'email_on_order_status', 'email_on_support_reply'],
+        'telegram' => ['telegram_enabled', 'telegram_bot_token', 'telegram_chat_id'],
         'social' => ['facebook_url', 'instagram_url', 'youtube_url', 'whatsapp_number'],
     ];
 
@@ -366,6 +367,32 @@ class SettingsPage extends Page
                         ])->verticallyAlignCenter(),
                     ])->columns(2),
                     $this->saveButton('smtp', 'SMTP / Email'),
+                ]),
+
+                Tabs\Tab::make('Telegram')->icon('heroicon-o-paper-airplane')->schema([
+                    Section::make('Telegram order alerts')
+                        ->description('নতুন অর্ডার এলে Telegram গ্রুপে মেসেজ যাবে (product, variation, price, link, customer info)।')
+                        ->schema([
+                            Toggle::make('telegram_enabled')->label('Send new-order alerts')->default(false),
+                            TextInput::make('telegram_bot_token')->label('Bot Token')->password()->revealable()
+                                ->helperText('@BotFather থেকে পাওয়া token (123456:ABC…)।'),
+                            TextInput::make('telegram_chat_id')->label('Chat ID')
+                                ->helperText('Group-এর Chat ID সাধারণত minus দিয়ে শুরু হয়, যেমন -1001234567890।'),
+                            Actions::make([
+                                Actions\Action::make('send_test_telegram')->label('Send Test Message')->color('info')->icon('heroicon-o-paper-airplane')
+                                    ->action(function (Get $get) {
+                                        $r = app(\App\Services\TelegramService::class)->send(
+                                            '✅ Telegram connected — ' . config('app.name') . ' order alerts will appear here.',
+                                            trim((string) $get('telegram_bot_token')),
+                                            trim((string) $get('telegram_chat_id')),
+                                        );
+                                        $r['ok']
+                                            ? Notification::make()->success()->title('Test message sent!')->body('Check your Telegram group.')->send()
+                                            : Notification::make()->danger()->title('Telegram error')->body($r['message'])->send();
+                                    }),
+                            ])->verticallyAlignCenter(),
+                        ])->columns(2),
+                    $this->saveButton('telegram', 'Telegram'),
                 ]),
 
                 Tabs\Tab::make('Social Media')->icon('heroicon-o-share')->schema([
