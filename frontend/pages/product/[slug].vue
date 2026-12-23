@@ -681,16 +681,6 @@
           </div>
         </div>
 
-        <!-- ── Delivery tab ── -->
-        <div v-if="activeTab === 'delivery'" class="p-6 space-y-4">
-          <div v-for="d in deliveryDetails" :key="d.title" class="flex items-start gap-4 p-4 bg-gray-50 rounded-xl">
-            <span class="mi text-2xl text-primary shrink-0">{{ d.icon }}</span>
-            <div>
-              <p class="font-display font-bold text-gray-800 mb-1">{{ d.title }}</p>
-              <p class="font-bengali text-gray-600 text-sm">{{ d.desc }}</p>
-            </div>
-          </div>
-        </div>
       </div>
 
       <!-- ═══════════════════════════════════════════════════════════════
@@ -1344,7 +1334,6 @@ const tabs = [
   {key: 'description', label: 'বিস্তারিত তথ্য', icon: 'info'},
   {key: 'specs', label: 'স্পেসিফিকেশন', icon: 'list_alt'},
   {key: 'reviews', label: 'রিভিউ', icon: 'rate_review'},
-  {key: 'delivery', label: 'ডেলিভারি তথ্য', icon: 'local_shipping'},
 ]
 const deliveryInfo = [
   //{icon: 'local_shipping', title: 'ঢাকায় আজই ডেলিভারি', desc: 'সকাল ১১টার আগে অর্ডার করুন', badge: 'বিনামূল্যে'},
