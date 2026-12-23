@@ -54,7 +54,7 @@ class CategoryController extends Controller
             return $this->error(error: "Oops! category not found.", code: Response::HTTP_NOT_FOUND);
         }
         $childIds = $category->children()->pluck('id')->push($category->id);
-        $products = Product::with(['primaryImage', 'seller:id,shop_name', 'brand' => fn($q) => $q->where('is_active', true)->select('id', 'name', 'slug', 'logo')])->active()->whereIn('category_id', $childIds)
+        $products = Product::with(['primaryImage', 'images', 'seller:id,shop_name', 'brand' => fn($q) => $q->where('is_active', true)->select('id', 'name', 'slug', 'logo')])->active()->whereIn('category_id', $childIds)
             ->when($request->sort === 'price_asc', fn($q) => $q->orderBy('price'))
             ->when($request->sort === 'price_desc', fn($q) => $q->orderByDesc('price'))
             ->when($request->sort === 'rating', fn($q) => $q->orderByDesc('rating'))

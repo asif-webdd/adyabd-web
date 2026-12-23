@@ -56,19 +56,7 @@
   <NuxtLink v-else-if="cardStyle === 'compact'" :to="`/product/${product.slug || product.id}`" @click="trackSelect"
             class="product-card group block">
 
-    <div class="relative overflow-hidden bg-gray-50" style="aspect-ratio:1">
-      
-    <img
-      :src="productImageSrc"
-      :srcset="productImageSrcset || undefined"
-      sizes="(max-width: 767px) 184px, 240px"
-      @error="$event.target.src='/images/placeholder.svg'"
-      :alt="product.name"
-      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-      loading="lazy"
-      decoding="async"
-    />
-
+    <ProductCardMedia :product="product" :dots-bottom="40">
       <div class="absolute top-1.5 left-1.5 flex flex-col gap-1">
         <span v-if="product.discount" class="badge bg-accent text-white text-[10px] px-1.5 py-0.5">{{ product.discount }}%</span>
         <span v-if="product.isNew" class="badge bg-primary text-white text-[10px] px-1.5 py-0.5">{{ tr('নতুন') }}</span>
@@ -89,7 +77,7 @@
           {{ cartJustAdded ? tr('যোগ হয়েছে!') : product.quantity === 0 ? tr('স্টক নেই') : product.hasVariants ? tr('অপশন বেছে নিন') : tr('কার্টে যোগ') }}
         </button>
       </div>
-    </div>
+    </ProductCardMedia>
 
     <div class="p-2">
       <h3 class="font-bengali font-medium text-gray-800 text-xs leading-snug line-clamp-2 mb-1.5">{{ product.name }}</h3>
@@ -104,19 +92,7 @@
   <NuxtLink v-else-if="cardStyle === 'detailed'" :to="`/product/${product.slug || product.id}`" @click="trackSelect"
             class="product-card group block">
 
-    <div class="relative overflow-hidden bg-gray-50" style="aspect-ratio:1">
-      
-    <img
-      :src="productImageSrc"
-      :srcset="productImageSrcset || undefined"
-      sizes="(max-width: 767px) 184px, 240px"
-      @error="$event.target.src='/images/placeholder.svg'"
-      :alt="product.name"
-      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-      loading="lazy"
-      decoding="async"
-    />
-
+    <ProductCardMedia :product="product" :dots-bottom="48">
       <div class="absolute top-2 left-2 flex flex-col gap-1">
         <span v-if="product.discount" class="badge bg-accent text-white">{{ product.discount }}% ছাড়</span>
         <span v-if="product.isNew" class="badge bg-primary text-white">{{ tr('নতুন') }}</span>
@@ -152,7 +128,7 @@
           </template>
         </button>
       </div>
-    </div>
+    </ProductCardMedia>
 
     <div class="p-3">
       <!-- Seller + rating row -->
@@ -180,19 +156,7 @@
   <NuxtLink v-else :to="`/product/${product.slug || product.id}`" @click="trackSelect"
             class="product-card group block">
 
-    <div class="relative overflow-hidden bg-gray-50 aspect-square">
-      
-    <img
-      :src="productImageSrc"
-      :srcset="productImageSrcset || undefined"
-      sizes="(max-width: 767px) 184px, 240px"
-      @error="$event.target.src='/images/placeholder.svg'"
-      :alt="product.name"
-      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-      loading="lazy"
-      decoding="async"
-    />
-
+    <ProductCardMedia :product="product" :dots-bottom="48">
       <div class="absolute top-2 left-2 flex flex-col gap-1">
         <span v-if="product.discount" class="badge bg-accent text-white">{{ product.discount }}% ছাড়</span>
         <span v-if="product.isNew" class="badge bg-primary text-white">{{ tr('নতুন') }}</span>
@@ -233,7 +197,7 @@
           </template>
         </button>
       </div>
-    </div>
+    </ProductCardMedia>
 
     <div class="p-3">
       <!-- <p class="text-xs text-gray-400 font-bengali mb-1 truncate">{{ product.seller }}</p> -->
