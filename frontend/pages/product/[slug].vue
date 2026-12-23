@@ -505,7 +505,7 @@
 
             <!-- Review list -->
             <div v-else class="space-y-5">
-              <div v-for="rev in reviews" :key="rev.id" class="border-b border-gray-50 pb-5 last:border-0">
+              <div v-for="rev in reviews" :key="rev.id" class="border-b border-gray-50 last:border-0">
                 <div class="flex items-start gap-3 mb-2">
                   <img :src="rev.user?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(rev.user?.name || 'User')}&background=006A4E&color=fff`" :alt="rev.user?.name" class="w-10 h-10 rounded-full object-cover shrink-0" />
                   <div class="flex-1 min-w-0">
