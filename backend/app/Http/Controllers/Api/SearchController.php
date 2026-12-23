@@ -18,7 +18,7 @@ class SearchController extends Controller
 
         $products = Product::active()
             ->where(fn($query) => $query->where('name', 'like', "%{$q}%")->orWhere('name_bn', 'like', "%{$q}%")->orWhere('sku', 'like', "%{$q}%"))
-            ->with('primaryImage', 'seller:id,slug,shop_name,shop_name_bn,logo')
+            ->with('primaryImage', 'images', 'seller:id,slug,shop_name,shop_name_bn,logo')
             ->limit(20)->get();
 
         $categories = Category::active()->where('name', 'like', "%{$q}%")->orWhere('name_bn', 'like', "%{$q}%")->limit(5)->get(['id', 'name', 'name_bn', 'slug', 'icon']);

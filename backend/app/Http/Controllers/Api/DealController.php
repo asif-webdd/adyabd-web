@@ -21,7 +21,7 @@ class DealController extends Controller
             ->orderByDesc('discount_percentage');*/
         $query = Product::with([
             'seller:id,shop_name',
-            'primaryImage'
+            'primaryImage', 'images'
         ])
             ->where('is_active', true)
             ->whereNotNull('compare_price')

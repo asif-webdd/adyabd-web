@@ -57,6 +57,8 @@ export function normalizeProduct(product) {
         // Media
         image,
         full_url_image: image,
+        // all images (featured first) – used by the product-card hover slider
+        images: [...new Set([image, ...(Array.isArray(product.images) ? product.images : []).map(i => i?.full_url_image || '')].filter(Boolean))].slice(0, 5),
         videoUrl: product.video_url ?? null,
 
         // Tags

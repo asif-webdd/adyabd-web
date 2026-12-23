@@ -17,7 +17,7 @@ class ProductController extends Controller
     public function index(Request $request): JsonResponse
     {
         $products = Product::where('is_active', true)
-            ->with(['primaryImage', 'seller:id,shop_name,slug', 'category:id,name,slug'])
+            ->with(['primaryImage', 'images', 'seller:id,shop_name,slug', 'category:id,name,slug'])
             ->when($request->category_id, fn($q) => $q->where('category_id', $request->category_id))
             ->when($request->brand_id, fn($q) => $q->where('brand_id', $request->brand_id))
             ->when($request->seller_id, fn($q) => $q->where('seller_id', $request->seller_id))
@@ -77,7 +77,7 @@ class ProductController extends Controller
         $flashSale = FlashSaleProduct::where('product_id', $product->id)->whereHas('flashSale', fn($q) => $q->where('is_active', true)->where('starts_at', '<=', now())->where('ends_at', '>=', now()))->with('flashSale')->first();
         $flashSaleProducts = $flashSale ? ['discount_percentage' => $flashSale->discount_percentage, 'special_price' => $flashSale->special_price, 'ends_at' => $flashSale->flashSale->ends_at] : null;
         $relatedProducts = Product::where('is_active', true)->where('id', '!=', $product->id)->where('category_id', $product->category_id)->with([
-            'primaryImage',
+            'primaryImage', 'images',
             'seller' => fn($q) => $q->select([
                 'id',
                 'shop_name',
@@ -125,7 +125,7 @@ class ProductController extends Controller
     private function _featured()
     {
         $with = [
-            'primaryImage',
+            'primaryImage', 'images',
             'seller' => fn($q) => $q->select([
                 'id',
                 'shop_name',
@@ -158,7 +158,7 @@ class ProductController extends Controller
     private function _trending()
     {
         return Product::where('is_active', true)->where('is_trending', true)->with([
-            'primaryImage',
+            'primaryImage', 'images',
             'seller' => fn($query) => $query->select([
                 'id',
                 'shop_name',
@@ -177,7 +177,7 @@ class ProductController extends Controller
     private function _newArrivals()
     {
         return Product::where('is_active', true)->with([
-            'primaryImage',
+            'primaryImage', 'images',
             'seller' => fn($query) => $query->select([
                 'id',
                 'shop_name',
@@ -192,7 +192,7 @@ class ProductController extends Controller
     {
         $product = Product::findOrFail($id);
         $relatedProducts = Product::where('is_active', true)->where('id', '!=', $id)->where('category_id', $product->category_id)->with([
-            'primaryImage',
+            'primaryImage', 'images',
             'seller' => fn($query) => $query->select([
                 'id',
                 'shop_name',
