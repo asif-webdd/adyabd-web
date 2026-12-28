@@ -28,11 +28,21 @@
     <slot />
 
     <!-- slider dots (above the add-to-cart button) -->
-    <div v-if="multi" class="pcm-dots" :style="{ bottom: dotsBottom + 'px' }" aria-hidden="true">
+    <div v-if="multi && !touch" class="pcm-dots" :style="{ bottom: dotsBottom + 'px' }" aria-hidden="true">
       <span v-for="(u, i) in urls" :key="i" class="pcm-dot" :class="{ 'pcm-act': running && idx === i }">
         <i v-if="running && idx === i" :key="`${i}-${tick}`" :style="{ animationDuration: slideMs + 'ms' }"></i>
       </span>
     </div>
+
+    <!-- touch devices: small manual arrows (no autoplay, no dots) -->
+    <template v-if="multi && touch">
+      <button type="button" class="pcm-arrow pcm-prev" aria-label="Previous image" @click.prevent.stop="go(-1)">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button type="button" class="pcm-arrow pcm-next" aria-label="Next image" @click.prevent.stop="go(1)">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </template>
   </div>
 </template>
 
@@ -50,9 +60,9 @@ const idx = ref(0)
 const tick = ref(0)
 const running = ref(false)
 const activated = ref(false)
+const touch = ref(false)   // phones/tablets: manual arrows instead of hover autoplay
 let timer = null
 let host = null
-let io = null
 
 const urls = computed(() => {
   const list = Array.isArray(props.product.images) && props.product.images.length
@@ -72,6 +82,11 @@ const srcset0 = computed(() => urls.value[0]?.startsWith(CDN)
   ? [184, 276, 368].map(w => `${cdn(urls.value[0], w)} ${w}w`).join(', ')
   : '')
 
+const go = (dir) => {
+  activated.value = true
+  idx.value = (idx.value + dir + urls.value.length) % urls.value.length
+}
+
 const start = () => {
   if (!multi.value || timer) return
   activated.value = true
@@ -88,20 +103,16 @@ const stop = () => {
 
 onMounted(() => {
   if (!multi.value || !root.value) return
-  const touchOnly = window.matchMedia('(hover: none)').matches
-  if (touchOnly) {
-    // no hover on phones/tablets: slide only while the card is on screen
-    io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0.6 })
-    io.observe(root.value)
-  } else {
-    host = root.value.closest('.group') || root.value
-    host.addEventListener('mouseenter', start)
-    host.addEventListener('mouseleave', stop)
+  if (window.matchMedia('(hover: none)').matches) {
+    touch.value = true            // no autoplay on touch devices
+    return
   }
+  host = root.value.closest('.group') || root.value
+  host.addEventListener('mouseenter', start)
+  host.addEventListener('mouseleave', stop)
 })
 onBeforeUnmount(() => {
   clearInterval(timer)
-  io?.disconnect()
   host?.removeEventListener('mouseenter', start)
   host?.removeEventListener('mouseleave', stop)
 })
@@ -116,7 +127,16 @@ onBeforeUnmount(() => {
   opacity: 0; transition: opacity .25s ease; pointer-events: none;
 }
 .group:hover .pcm-dots { opacity: 1; }
-@media (hover: none) { .pcm-dots { opacity: 1; } }
+.pcm-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 6;
+  width: 24px; height: 24px; border-radius: 9999px; border: 0; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, .85); color: #374151; box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.pcm-arrow:active { background: #fff; }
+.pcm-prev { left: 6px; }
+.pcm-next { right: 6px; }
 .pcm-dot {
   position: relative; overflow: hidden; height: 4px; width: 4px; border-radius: 9999px;
   background: rgba(255, 255, 255, .6); box-shadow: 0 0 0 1px rgba(0, 0, 0, .12);
